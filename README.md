@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CanVia
 
-## Getting Started
+Aplicación web para organizar el cuidado de mascotas y conectar a sus tutores
+con paseadores. Está desarrollada con Next.js, TypeScript, Tailwind CSS y
+Supabase.
 
-First, run the development server:
+## Estado actual
+
+- Registro e inicio de sesión con correo y contraseña.
+- Confirmación de correo compatible con Supabase Auth.
+- Sesión mediante cookies y renovación desde `proxy.ts`.
+- Panel inicial protegido para usuarios autenticados.
+- Migración inicial para unificar los usuarios en `public.perfiles`.
+
+## Requisitos
+
+- Node.js 20.9 o superior.
+- Un proyecto activo en Supabase.
+
+## Configuración local
+
+1. Instala las dependencias:
+
+   ```bash
+   npm install
+   ```
+
+2. Copia `.env.example` como `.env.local`.
+
+3. En Supabase abre **Connect** y copia solamente:
+
+   - Project URL.
+   - Publishable key (`sb_publishable_...`).
+
+4. Completa `.env.local`:
+
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_reemplazar
+   ```
+
+5. Inicia el proyecto:
+
+   ```bash
+   npm run dev
+   ```
+
+6. Abre [http://localhost:3000](http://localhost:3000).
+
+## Migraciones de base de datos
+
+Las migraciones versionadas están en `supabase/migrations`.
+
+La primera migración corrige la duplicación entre `profiles` y `perfiles`:
+
+```text
+supabase/migrations/202607280001_unificar_perfiles_dueno.sql
+```
+
+Antes de ejecutarla, descarga el respaldo de la base de datos y de los objetos
+de Storage desde el panel de Supabase. La migración conserva `profiles` como
+respaldo temporal y no elimina datos.
+
+## Seguridad
+
+- No subas `.env.local` a GitHub.
+- No uses una Secret key ni `service_role` en variables `NEXT_PUBLIC_`.
+- Toda tabla accesible desde la aplicación debe tener Row Level Security (RLS)
+  y políticas revisadas.
+
+## Comandos
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run lint
+npx tsc --noEmit
+npm run build
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
