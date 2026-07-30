@@ -1,12 +1,20 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { AuthError } from '@supabase/supabase-js';
+import { PasswordStrength } from '@/components/password-strength';
+import {
+  isStrongPassword,
+  isValidChileanMobile,
+  normalizeChileanPhone,
+} from '@/lib/auth/security';
 import { createClient } from '@/lib/supabase/client';
 import { hasSupabaseConfig } from '@/lib/supabase/config';
 
 type FormMode = 'login' | 'signup';
+type UserType = 'dueño' | 'paseador';
 
 const authMessages: Record<string, string> = {
   email_address_invalid: 'El correo ingresado no es válido.',
@@ -37,6 +45,8 @@ export function AuthForm() {
   const [mode, setMode] = useState<FormMode>('signup');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [userType, setUserType] = useState<UserType>('dueño');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
@@ -74,6 +84,7 @@ export function AuthForm() {
 
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = fullName.trim();
+    const cleanPhone = normalizeChileanPhone(phone);
 
     if (mode === 'signup' && cleanName.length < 2) {
       setError('Ingresa tu nombre para crear la cuenta.');
@@ -85,7 +96,21 @@ export function AuthForm() {
       return;
     }
 
-    if (password.length < 8) {
+    if (mode === 'signup' && !isValidChileanMobile(phone)) {
+      setError(
+        'Ingresa un teléfono móvil chileno válido, por ejemplo +56 9 1234 5678.'
+      );
+      return;
+    }
+
+    if (mode === 'signup' && !isStrongPassword(password)) {
+      setError(
+        'La contraseña debe cumplir todos los requisitos de seguridad indicados.'
+      );
+      return;
+    }
+
+    if (mode === 'login' && password.length < 8) {
       setError('La contraseña debe tener al menos 8 caracteres.');
       return;
     }
@@ -105,6 +130,8 @@ export function AuthForm() {
           options: {
             data: {
               full_name: cleanName,
+              telefono: cleanPhone,
+              tipo_usuario: userType,
               terms_accepted: true,
               terms_accepted_at: new Date().toISOString(),
             },
@@ -127,6 +154,7 @@ export function AuthForm() {
         );
         setFullName('');
         setEmail('');
+        setPhone('');
         setPassword('');
         setTermsAccepted(false);
         return;
@@ -139,11 +167,7 @@ export function AuthForm() {
         });
 
       if (signInError) {
-        setError(
-  `${getAuthMessage(signInError)} Código: ${
-    signInError.code ?? signInError.message
-  }`
-);
+        setError(getAuthMessage(signInError));
         return;
       }
 
@@ -240,21 +264,57 @@ export function AuthForm() {
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         {mode === 'signup' && (
-          <label className="block">
-            <span className="mb-2 block text-sm font-bold text-slate-700">
-              Nombre
-            </span>
-            <input
-              type="text"
-              name="name"
-              autoComplete="name"
-              value={fullName}
-              onChange={(event) => setFullName(event.target.value)}
-              disabled={loading}
-              placeholder="Tu nombre"
-              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#2d66bd] focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
-            />
-          </label>
+          <>
+            <label className="block">
+              <span className="mb-2 block text-sm font-bold text-slate-700">
+                Nombre
+              </span>
+              <input
+                type="text"
+                name="name"
+                autoComplete="name"
+                value={fullName}
+                onChange={(event) => setFullName(event.target.value)}
+                disabled={loading}
+                placeholder="Tu nombre"
+                className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#2d66bd] focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </label>
+
+            <fieldset>
+              <legend className="mb-2 text-sm font-bold text-slate-700">
+                Quiero registrarme como
+              </legend>
+              <div className="grid grid-cols-2 gap-3">
+                {(
+                  [
+                    ['dueño', 'Dueño de mascota'],
+                    ['paseador', 'Paseador'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <label
+                    key={value}
+                    className={`cursor-pointer rounded-xl border p-3 text-center text-sm font-bold transition ${
+                      userType === value
+                        ? 'border-[#2d66bd] bg-blue-50 text-[#174b91] ring-2 ring-blue-100'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-200'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="userType"
+                      value={value}
+                      checked={userType === value}
+                      onChange={() => setUserType(value)}
+                      disabled={loading}
+                      className="sr-only"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </>
         )}
 
         <label className="block">
@@ -273,6 +333,28 @@ export function AuthForm() {
             className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#2d66bd] focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
           />
         </label>
+
+        {mode === 'signup' && (
+          <label className="block">
+            <span className="mb-2 block text-sm font-bold text-slate-700">
+              Teléfono
+            </span>
+            <input
+              type="tel"
+              name="phone"
+              autoComplete="tel"
+              inputMode="tel"
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              disabled={loading}
+              placeholder="+56 9 1234 5678"
+              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#2d66bd] focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+            />
+            <span className="mt-2 block text-xs leading-5 text-slate-500">
+              Se utilizará para coordinar paseos y comunicaciones importantes.
+            </span>
+          </label>
+        )}
 
         <label className="block">
           <span className="mb-2 block text-sm font-bold text-slate-700">
@@ -320,6 +402,19 @@ export function AuthForm() {
             </button>
           </span>
         </label>
+
+        {mode === 'signup' && <PasswordStrength password={password} />}
+
+        {mode === 'login' && (
+          <div className="text-right">
+            <Link
+              href="/recuperar-contrasena"
+              className="text-sm font-bold text-[#2d66bd] hover:text-[#174b91]"
+            >
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </div>
+        )}
 
         {mode === 'signup' && (
           <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-blue-100 bg-blue-50/60 p-4">

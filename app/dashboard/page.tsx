@@ -4,7 +4,7 @@ import { LogoutButton } from '@/components/logout-button';
 import { hasSupabaseConfig } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 
-const modules = [
+const ownerModules = [
   {
     title: 'Mi perfil',
     description: 'Completa tus datos y preferencias de contacto.',
@@ -18,6 +18,24 @@ const modules = [
   {
     title: 'Mis paseos',
     description: 'Revisa solicitudes, fechas y estados de cada servicio.',
+    status: 'En preparación',
+  },
+];
+
+const walkerModules = [
+  {
+    title: 'Mi perfil profesional',
+    description: 'Completa tu experiencia, cobertura y datos de contacto.',
+    status: 'Cuenta creada',
+  },
+  {
+    title: 'Solicitudes de paseo',
+    description: 'Revisa solicitudes cercanas y elige cuáles aceptar.',
+    status: 'Próximo paso',
+  },
+  {
+    title: 'Mi agenda',
+    description: 'Organiza horarios, paseos confirmados y disponibilidad.',
     status: 'En preparación',
   },
 ];
@@ -61,6 +79,8 @@ export default async function DashboardPage() {
   const firstName = profileName.split(' ')[0] || email.split('@')[0];
   const profileRole =
     perfil?.tipo_usuario === 'paseador' ? 'Paseador' : 'Dueño de mascota';
+  const modules =
+    perfil?.tipo_usuario === 'paseador' ? walkerModules : ownerModules;
 
   return (
     <main className="min-h-screen bg-[#f4f7fb] text-[#102548]">
