@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { LogoutButton } from '@/components/logout-button';
 import { hasSupabaseConfig } from '@/lib/supabase/config';
@@ -9,11 +10,13 @@ const ownerModules = [
     title: 'Mi perfil',
     description: 'Completa tus datos y preferencias de contacto.',
     status: 'Cuenta creada',
+    href: '/perfil',
   },
   {
     title: 'Mis mascotas',
     description: 'Registra sus cuidados, vacunas y necesidades especiales.',
     status: 'Próximo paso',
+    href: '/mascotas',
   },
   {
     title: 'Mis paseos',
@@ -27,6 +30,7 @@ const walkerModules = [
     title: 'Mi perfil profesional',
     description: 'Completa tu experiencia, cobertura y datos de contacto.',
     status: 'Cuenta creada',
+    href: '/perfil',
   },
   {
     title: 'Solicitudes de paseo',
@@ -125,8 +129,10 @@ export default async function DashboardPage() {
             </h1>
             <p className="mt-3 max-w-xl leading-7 text-blue-100/85">
               Tu cuenta ya puede iniciar y cerrar sesión correctamente. El
-              perfil está configurado como <strong>{profileRole}</strong> y
-              será la base para conectar tus mascotas y próximos paseos.
+              perfil está configurado como <strong>{profileRole}</strong>.
+              {perfil?.tipo_usuario === 'paseador'
+                ? ' Desde aquí podrás completar tu presentación, revisar solicitudes y organizar tu agenda.'
+                : ' Desde aquí podrás registrar tus mascotas y organizar sus próximos paseos.'}
             </p>
           </div>
         </section>
@@ -161,7 +167,18 @@ export default async function DashboardPage() {
                     {module.status}
                   </span>
                 </div>
-                <h3 className="mt-5 text-lg font-black">{module.title}</h3>
+                <h3 className="mt-5 text-lg font-black">
+                  {'href' in module && module.href ? (
+                    <Link
+                      href={module.href}
+                      className="transition hover:text-[#2d66bd]"
+                    >
+                      {module.title}
+                    </Link>
+                  ) : (
+                    module.title
+                  )}
+                </h3>
                 <p className="mt-2 text-sm leading-6 text-slate-500">
                   {module.description}
                 </p>
@@ -171,9 +188,10 @@ export default async function DashboardPage() {
         </section>
 
         <aside className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-950">
-          <strong>Siguiente etapa:</strong> probar el registro de una cuenta
-          nueva y conectar el módulo de mascotas. La tabla antigua `profiles`
-          permanecerá como respaldo hasta terminar esas comprobaciones.
+          <strong>Siguiente etapa:</strong>{' '}
+          {perfil?.tipo_usuario === 'paseador'
+            ? 'completa tu perfil profesional. Luego conectaremos solicitudes, ubicación y agenda de paseos.'
+            : 'completa tus datos personales. Luego podrás registrar tu primera mascota y solicitar paseos.'}
         </aside>
       </div>
     </main>
