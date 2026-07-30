@@ -139,7 +139,11 @@ export function AuthForm() {
         });
 
       if (signInError) {
-        setError(getAuthMessage(signInError));
+        setError(
+  `${getAuthMessage(signInError)} Código: ${
+    signInError.code ?? signInError.message
+  }`
+);
         return;
       }
 
