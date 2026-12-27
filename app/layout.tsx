@@ -13,8 +13,12 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CanVia - Excelencia en cada paso",
-  description: "Plataforma tecnológica intermediaria de paseos de mascotas. Política de Cero Tolerancia al Maltrato Animal.",
+  title: {
+    default: "CanVia",
+    template: "%s | CanVia",
+  },
+  description:
+    "Plataforma para conectar el cuidado responsable de mascotas con paseadores confiables.",
 };
 
 export default function RootLayout({
@@ -27,7 +31,7 @@ export default function RootLayout({
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-gradient-to-br from-blue-50 via-white to-orange-50">{children}</body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

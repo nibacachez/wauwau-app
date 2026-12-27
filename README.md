@@ -1,51 +1,83 @@
 # CanVia
 
-Aplicación web para conectar a dueños de mascotas con paseadores de perros en Chile. Está en desarrollo.
+Aplicación web para organizar el cuidado de mascotas y conectar a sus tutores
+con paseadores. Está desarrollada con Next.js, TypeScript, Tailwind CSS y
+Supabase.
 
-## Estado del proyecto
+## Estado actual
 
-**En esta rama (`master`)** está la primera versión: la pantalla de registro e inicio de sesión con Supabase Auth, con validación de los datos y mensajes de error.
+En desarrollo. Hoy incluye:
 
-**En la rama [`agent/reinicio-canvia`](https://github.com/nibacachez/wauwau-app/tree/agent/reinicio-canvia)** está la versión más nueva, que agrega:
-
-- Sesión con cookies y panel solo para usuarios autenticados.
+- Registro e inicio de sesión con correo y contraseña, con confirmación de correo.
 - Recuperación de contraseña.
-- Perfil con fotografía.
+- Sesión mediante cookies y panel solo para usuarios autenticados.
+- Perfil con fotografía para dueños y paseadores.
 - Registro de mascotas.
-- Migraciones SQL de la base de datos y del almacenamiento de imágenes.
+- Migraciones SQL versionadas, con políticas RLS para las mascotas.
 
-## Tecnologías
+Solicitar y coordinar paseos todavía no está desarrollado.
 
-Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 y Supabase.
+## Requisitos
 
-## Cómo ejecutarlo
+- Node.js 20.9 o superior.
+- Un proyecto activo en Supabase.
 
-Necesitas Node.js 20.9 o superior y un proyecto en Supabase.
+## Configuración local
 
-1. Clona el repositorio e instala las dependencias:
+1. Instala las dependencias:
 
    ```bash
-   git clone https://github.com/nibacachez/wauwau-app.git
-   cd wauwau-app
    npm install
    ```
 
-2. Crea un archivo `.env.local` con los datos de tu proyecto de Supabase:
+2. Copia `.env.example` como `.env.local`.
+
+3. En Supabase abre **Connect** y copia solamente:
+
+   - Project URL.
+   - Publishable key (`sb_publishable_...`).
+
+4. Completa `.env.local`:
 
    ```env
    NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-clave-publica
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_reemplazar
    ```
 
-3. Inicia la aplicación y abre http://localhost:3000:
+5. Inicia el proyecto:
 
    ```bash
    npm run dev
    ```
 
-La rama nueva usa otra variable para la clave. Sus instrucciones están en el README de esa rama.
+6. Abre [http://localhost:3000](http://localhost:3000).
+
+## Migraciones de base de datos
+
+Las migraciones versionadas están en `supabase/migrations`.
+
+La primera migración corrige la duplicación entre `profiles` y `perfiles`:
+
+```text
+supabase/migrations/202607280001_unificar_perfiles_dueno.sql
+```
+
+Antes de ejecutarla, descarga el respaldo de la base de datos y de los objetos
+de Storage desde el panel de Supabase. La migración conserva `profiles` como
+respaldo temporal y no elimina datos.
 
 ## Seguridad
 
-- `.env.local` no se sube al repositorio.
-- En las variables `NEXT_PUBLIC_` va solo la clave pública de Supabase, nunca la `service_role`.
+- No subas `.env.local` a GitHub.
+- No uses una Secret key ni `service_role` en variables `NEXT_PUBLIC_`.
+- Toda tabla accesible desde la aplicación debe tener Row Level Security (RLS)
+  y políticas revisadas.
+
+## Comandos
+
+```bash
+npm run dev
+npm run lint
+npx tsc --noEmit
+npm run build
+```

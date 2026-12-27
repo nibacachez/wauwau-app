@@ -1,251 +1,125 @@
-'use client';
-
-import { useState } from 'react';
 import Image from 'next/image';
-import { supabase } from '@/lib/supabase';
+import { AuthForm } from '@/components/auth-form';
 
-type FormMode = 'login' | 'signup';
+const benefits = [
+  {
+    title: 'Cuidado responsable',
+    description: 'El bienestar de tu mascota está primero en cada servicio.',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 21s-7-4.6-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.4-7 11-7 11Z" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Paseadores confiables',
+    description: 'Perfiles claros para elegir con mayor tranquilidad.',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m9 12 2 2 4-5m5 3a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" />
+      </svg>
+    ),
+  },
+  {
+    title: 'Todo en un solo lugar',
+    description: 'Organiza mascotas, solicitudes y próximos paseos.',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" />
+      </svg>
+    ),
+  },
+];
 
-export default function AuthPage() {
-  const [mode, setMode] = useState<FormMode>('signup');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [termsAccepted, setTermsAccepted] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [emailFocused, setEmailFocused] = useState(false);
-  const [passwordFocused, setPasswordFocused] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setSuccess(null);
-
-    if (!email.trim()) {
-      setError('Por favor, ingresa tu correo electrónico');
-      return;
-    }
-
-    if (!password.trim()) {
-      setError('Por favor, ingresa una contraseña');
-      return;
-    }
-
-    if (mode === 'signup' && !termsAccepted) {
-      setError('Debes aceptar los Términos y Condiciones para registrarte');
-      return;
-    }
-
-    if (mode === 'signup' && password.length < 8) {
-      setError('La contraseña debe tener al menos 8 caracteres');
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      if (mode === 'signup') {
-        const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: {
-            data: {
-              terms_accepted: true,
-              signup_date: new Date().toISOString(),
-            },
-          },
-        });
-
-        if (error) {
-          setError(error.message || 'Error al registrarse');
-          return;
-        }
-
-        if (data) {
-          setSuccess(
-            'Registro exitoso. Por favor verifica tu correo electrónico para confirmar tu cuenta.'
-          );
-          setEmail('');
-          setPassword('');
-          setTermsAccepted(false);
-        }
-      } else {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) {
-          setError(error.message || 'Error al iniciar sesión');
-          return;
-        }
-
-        if (data) {
-          setSuccess('Inicio de sesión exitoso. Redirigiendo...');
-          setTimeout(() => {
-            // window.location.href = '/dashboard';
-          }, 1500);
-        }
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Ocurrió un error inesperado'
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const toggleMode = () => {
-    setMode(mode === 'login' ? 'signup' : 'login');
-    setError(null);
-    setSuccess(null);
-    setEmail('');
-    setPassword('');
-    setTermsAccepted(false);
-  };
-
+export default function Home() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-orange-50 flex items-center justify-center px-4 py-12 relative overflow-hidden">
-      <div className="absolute top-16 left-8 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-pulse"></div>
-      <div className="absolute bottom-16 right-8 w-72 h-72 bg-orange-200 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-pulse"></div>
+    <main className="min-h-screen bg-[#f4f7fb] lg:grid lg:grid-cols-[1.08fr_0.92fr]">
+      <section className="relative hidden overflow-hidden bg-[#0b2550] px-12 py-10 text-white lg:flex lg:min-h-screen lg:flex-col xl:px-20">
+        <div className="absolute -left-28 top-1/3 h-80 w-80 rounded-full bg-[#2d66bd]/35 blur-3xl" />
+        <div className="absolute -right-24 -top-20 h-96 w-96 rounded-full bg-[#efaa55]/20 blur-3xl" />
+        <div className="relative z-10 flex items-center gap-4">
+          <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg shadow-blue-950/30">
+            <Image
+              src="/logo-canvia.jpeg"
+              alt="Logo de CanVia"
+              width={64}
+              height={64}
+              className="h-full w-full object-contain"
+              priority
+            />
+          </div>
+          <div>
+            <p className="text-2xl font-black tracking-tight">CanVia</p>
+            <p className="text-sm text-blue-100">Excelencia en cada paso</p>
+          </div>
+        </div>
 
-      <div className="w-full max-w-md relative z-10">
-        <div className="backdrop-blur-xl bg-white/80 rounded-[2rem] border border-white/70 shadow-2xl p-10">
-          <div className="flex justify-center mb-8">
-            <div className="relative">
-              <div className="absolute inset-0 rounded-[1.75rem] bg-blue-500/20 blur-3xl opacity-30"></div>
+        <div className="relative z-10 my-auto max-w-2xl py-16">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-blue-50 backdrop-blur">
+            <span className="h-2 w-2 rounded-full bg-[#f2b35f]" />
+            Paseos confiables para mascotas felices
+          </span>
+
+          <h1 className="mt-7 max-w-xl text-5xl font-black leading-[1.05] tracking-[-0.04em] xl:text-6xl">
+            Tu mascota bien cuidada, estés donde estés.
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-blue-100/90">
+            Conecta con personas que comparten el mismo compromiso por el
+            bienestar animal y organiza cada paseo con tranquilidad.
+          </p>
+
+          <div className="mt-10 grid gap-4 xl:grid-cols-3">
+            {benefits.map((benefit) => (
+              <article
+                key={benefit.title}
+                className="rounded-2xl border border-white/10 bg-white/[0.07] p-4 backdrop-blur-sm"
+              >
+                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#f2b35f] text-[#0b2550] [&_svg]:h-5 [&_svg]:w-5 [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:stroke-2">
+                  {benefit.icon}
+                </div>
+                <h2 className="font-bold">{benefit.title}</h2>
+                <p className="mt-1 text-sm leading-5 text-blue-100/75">
+                  {benefit.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <p className="relative z-10 text-xs leading-5 text-blue-100/70">
+          Política de cero tolerancia al maltrato animal.
+        </p>
+      </section>
+
+      <section className="flex min-h-screen items-center justify-center px-4 py-8 sm:px-8 lg:px-12">
+        <div className="w-full max-w-lg">
+          <div className="mb-7 flex items-center justify-center gap-3 lg:hidden">
+            <div className="h-14 w-14 overflow-hidden rounded-2xl bg-white shadow-md">
               <Image
                 src="/logo-canvia.jpeg"
-                alt="CanVia Logo"
-                width={110}
-                height={110}
-                className="relative rounded-[1.75rem] shadow-2xl"
+                alt="Logo de CanVia"
+                width={56}
+                height={56}
+                className="h-full w-full object-contain"
                 priority
               />
             </div>
+            <div>
+              <p className="text-xl font-black text-[#0b2550]">CanVia</p>
+              <p className="text-xs font-medium text-slate-500">
+                Excelencia en cada paso
+              </p>
+            </div>
           </div>
 
-          <div className="text-center mb-2">
-            <h1 className="text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-blue-600">
-              CanVia
-            </h1>
-          </div>
+          <AuthForm />
 
-          <div className="text-center mb-10">
-            <p className="text-base text-slate-600 font-light">
-              Excelencia en cada paso
-            </p>
-          </div>
-
-          {error && (
-            <div className="mb-5 rounded-3xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {error}
-            </div>
-          )}
-
-          {success && (
-            <div className="mb-5 rounded-3xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-              {success}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="rounded-[1.5rem] border border-slate-200 bg-slate-50/90 px-4 py-3 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 transition-all duration-300">
-              <div className="flex items-center gap-3">
-                <span className={`text-slate-400 ${emailFocused ? 'text-blue-500' : ''}`}>
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
-                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
-                  </svg>
-                </span>
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="tu@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onFocus={() => setEmailFocused(true)}
-                  onBlur={() => setEmailFocused(false)}
-                  disabled={loading}
-                  className="w-full bg-transparent outline-none text-slate-900 placeholder-slate-400 disabled:cursor-not-allowed"
-                />
-              </div>
-            </div>
-
-            <div className="rounded-[1.5rem] border border-slate-200 bg-slate-50/90 px-4 py-3 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 transition-all duration-300">
-              <div className="flex items-center gap-3">
-                <span className={`text-slate-400 ${passwordFocused ? 'text-blue-500' : ''}`}>
-                  <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                    <path fillRule="evenodd" clipRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" />
-                  </svg>
-                </span>
-                <input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  onFocus={() => setPasswordFocused(true)}
-                  onBlur={() => setPasswordFocused(false)}
-                  disabled={loading}
-                  className="w-full bg-transparent outline-none text-slate-900 placeholder-slate-400 disabled:cursor-not-allowed"
-                />
-              </div>
-            </div>
-
-            {mode === 'signup' && (
-              <p className="text-xs text-slate-500 ml-1">Mínimo 8 caracteres</p>
-            )}
-
-            {mode === 'signup' && (
-              <div className="rounded-[1.5rem] border border-blue-200/70 bg-blue-50/70 p-4">
-                <label className="flex items-start gap-3 text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={termsAccepted}
-                    onChange={(e) => setTermsAccepted(e.target.checked)}
-                    disabled={loading}
-                    className="mt-1.5 h-5 w-5 rounded-xl border-gray-300 text-blue-600 focus:ring-blue-500 accent-blue-600 disabled:cursor-not-allowed"
-                  />
-                  <span className="leading-relaxed">
-                    Acepto los{' '}
-                    <span className="font-semibold text-slate-900">Términos y Condiciones de CanVia SpA</span>
-                    {' '}y declaro cumplir con la{' '}
-                    <span className="font-semibold text-slate-900">Ley Cholito (Microchip y Vacunas al día)</span>.
-                  </span>
-                </label>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading || (mode === 'signup' && !termsAccepted)}
-              className="w-full rounded-[1.5rem] bg-gradient-to-r from-blue-600 to-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-xl transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none"
-            >
-              {loading ? 'Procesando...' : mode === 'login' ? 'Iniciar Sesión' : 'Crear Cuenta'}
-            </button>
-          </form>
-
-          <div className="mt-6 text-center text-sm text-slate-600">
-            {mode === 'login' ? '¿No tienes cuenta? ' : '¿Ya tienes cuenta? '}
-            <button
-              type="button"
-              onClick={toggleMode}
-              className="font-semibold text-blue-600 hover:text-blue-700"
-            >
-              {mode === 'login' ? 'Regístrate aquí' : 'Inicia sesión aquí'}
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-10 text-center px-4">
-          <p className="text-xs text-slate-600 leading-relaxed">
-            CanVia es una plataforma tecnológica intermediaria. Contamos con <span className="font-semibold text-slate-900">política de Cero Tolerancia al Maltrato Animal</span>.
+          <p className="mx-auto mt-6 max-w-md text-center text-xs leading-5 text-slate-500">
+            CanVia es una plataforma tecnológica intermediaria. El bienestar
+            animal es parte central de nuestra comunidad.
           </p>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
