@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CanVia
 
-## Getting Started
+Aplicación web para conectar a dueños de mascotas con paseadores de perros en Chile. Está en desarrollo.
 
-First, run the development server:
+## Estado del proyecto
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+**En esta rama (`master`)** está la primera versión: la pantalla de registro e inicio de sesión con Supabase Auth, con validación de los datos y mensajes de error.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+**En la rama [`agent/reinicio-canvia`](https://github.com/nibacachez/wauwau-app/tree/agent/reinicio-canvia)** está la versión más nueva, que agrega:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Sesión con cookies y panel solo para usuarios autenticados.
+- Recuperación de contraseña.
+- Perfil con fotografía.
+- Registro de mascotas.
+- Migraciones SQL de la base de datos y del almacenamiento de imágenes.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tecnologías
 
-## Learn More
+Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 y Supabase.
 
-To learn more about Next.js, take a look at the following resources:
+## Cómo ejecutarlo
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Necesitas Node.js 20.9 o superior y un proyecto en Supabase.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Clona el repositorio e instala las dependencias:
 
-## Deploy on Vercel
+   ```bash
+   git clone https://github.com/nibacachez/wauwau-app.git
+   cd wauwau-app
+   npm install
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2. Crea un archivo `.env.local` con los datos de tu proyecto de Supabase:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-clave-publica
+   ```
+
+3. Inicia la aplicación y abre http://localhost:3000:
+
+   ```bash
+   npm run dev
+   ```
+
+La rama nueva usa otra variable para la clave. Sus instrucciones están en el README de esa rama.
+
+## Seguridad
+
+- `.env.local` no se sube al repositorio.
+- En las variables `NEXT_PUBLIC_` va solo la clave pública de Supabase, nunca la `service_role`.
